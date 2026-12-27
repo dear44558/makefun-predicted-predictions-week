@@ -1,18 +1,20 @@
-// Lantern Odds sandbox entrypoint for predicted-predictions-week-01 (program/v1, Node 22, standard library only).
-// Copies PREDICTED.json from the repository root (/bot) to /output/PREDICTED.json.
-// Live trading runs on your own infrastructure using starter/node/bot.mjs or starter/python/main.py;
-// this sandbox runs with no network and env_secrets: false.
+// Lantern Odds sandbox entrypoint for predicted-predictions-week-01.
+// The grader runs this offline with no secrets and no network. Its only job
+// is to hand the bind-by-receipt file to the scorer: copy PREDICTED.json from
+// the repository root into /output. Live trading happens outside the sandbox
+// in node/bot.mjs, on the entrant's own machine, during the race window.
+import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
 
-import { copyFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+const repoDir = process.env.MAKEFUN_BOT_DIR ?? "/bot";
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const source = join(repoDir, "PREDICTED.json");
+const target = join(outDir, "PREDICTED.json");
 
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-
-mkdirSync(OUTPUT_DIR, { recursive: true });
-try {
-  copyFileSync(join(BOT_DIR, 'PREDICTED.json'), join(OUTPUT_DIR, 'PREDICTED.json'));
-} catch (err) {
-  console.error(`PREDICTED.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+if (!existsSync(source)) {
+  console.error(`missing bind file: ${source}`);
   process.exit(1);
 }
+mkdirSync(outDir, { recursive: true });
+copyFileSync(source, target);
+console.log(`wrote ${target}`);
